@@ -1,5 +1,5 @@
-import Link from "next/link"
-import { SignupForm } from "./_components/signup-form"
+import Link from "next/link";
+import { SignupForm } from "./_components/signup-form";
 
 export default function Signup() {
   return (
@@ -7,7 +7,9 @@ export default function Signup() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <h1 className="text-3xl font-bold">Cadastro</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Crie sua conta para começar</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Crie sua conta e mergulhe na Palavra.
+          </p>
         </div>
 
         <SignupForm />
@@ -22,5 +24,5 @@ export default function Signup() {
         </div>
       </div>
     </div>
-  )
+  );
 }

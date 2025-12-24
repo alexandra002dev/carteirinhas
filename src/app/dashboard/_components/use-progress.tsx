@@ -33,7 +33,7 @@ export const UserProgress = ({ points }: Props) => {
         <div className="flex flex-col flex-1 items-start gap-y-1">
           <div className="flex justify-between w-full items-center gap-2">
             <span className="text-[10px] font-black text-slate-500 uppercase tracking-tighter">
-              Progresso Bíblico
+              Progresso
             </span>
             <span className="text-xs font-black text-orange-600">
               {points}%

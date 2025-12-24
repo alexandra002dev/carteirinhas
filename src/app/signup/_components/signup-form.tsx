@@ -28,11 +28,9 @@ const signupSchema = z
     password: z
       .string()
       .min(8, { message: "A senha deve ter pelo menos 8 caracteres" }),
-    confirmPassword: z
-      .string()
-      .min(8, {
-        message: "A confirmação de senha deve ter pelo menos 8 caracteres",
-      }),
+    confirmPassword: z.string().min(8, {
+      message: "A confirmação de senha deve ter pelo menos 8 caracteres",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",

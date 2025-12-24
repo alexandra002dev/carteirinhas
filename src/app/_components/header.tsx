@@ -8,30 +8,35 @@ interface Props {
 }
 export const Header = ({ name, displayPercentage }: Props) => {
   return (
-    <header className="h-20 w-full border-b-2 border-slate-200/50 px-4 fixed top-0 bg-white/80 backdrop-blur-md z-[100] transition-all shadow-2xl">
-      <div className="max-w-xl mx-auto flex items-center justify-between h-full">
-        <div className="flex items-center gap-x-3">
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-green-600 to-emerald-400 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+    <header className="h-20 w-full border-b-2 border-slate-200/50 px-4 fixed top-0 bg-white/80 backdrop-blur-md z-[100] shadow-sm">
+      <div className="max-w-xl mx-auto flex items-center md:justify-between h-full gap-x-2">
+        {/* LADO ESQUERDO: Logo e Nome */}
+        <div className="flex items-center gap-x-2 min-w-0 flex-shrink">
+          <div className="relative flex-shrink-0">
             <Image
               src={"/icon.png"}
               alt="Logo"
-              width={42}
-              height={42}
+              width={35} // Reduzi um pouco para ganhar espaço no mobile
+              height={35}
               className="relative rounded-xl"
             />
           </div>
-          <div className="flex flex-col">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-tight">
+          <div className="flex flex-col min-w-0">
+            <p className="text-[10px] font-bold text-slate-500 uppercase leading-tight">
               Jornada de
             </p>
-            <h1 className="text-lg font-black text-slate-800 leading-none">
+            <h1 className="text-sm font-black text-slate-800 leading-none truncate">
               {name}
             </h1>
           </div>
         </div>
-        <div className="flex items-center gap-x-2">
-          <UserProgress points={displayPercentage} />
+
+        {/* LADO DIREITO: Progresso e Sair */}
+        <div className="flex items-center gap-x-2 flex-shrink-0">
+          {/* Container para o UserProgress com largura controlada se necessário */}
+          <div className="scale-90 sm:scale-100 origin-right">
+            <UserProgress points={displayPercentage} />
+          </div>
           <ButtonSignOut />
         </div>
       </div>
