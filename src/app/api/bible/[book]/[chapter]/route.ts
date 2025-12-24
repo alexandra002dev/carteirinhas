@@ -86,7 +86,7 @@ const bookMap: Record<string, string> = {
 
   judas: "jude",
 
-  apocalipse: "revelation",
+  apocalipse: "apocalypse",
 };
 
 export async function GET(

@@ -99,7 +99,7 @@ export default async function Dashboard() {
               key={book.book}
               title={book.code} // Certifique-each que o ID do livro bate com o bookId do progresso
               index={index}
-              isNewTestament={false}
+              isNewTestament={true}
               currentBookId={currentProgress?.bookId}
               currentChapter={currentProgress?.chapter}
             />

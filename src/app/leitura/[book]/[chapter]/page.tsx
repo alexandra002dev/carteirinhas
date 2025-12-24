@@ -10,14 +10,13 @@ import {
   Type,
   BookOpen,
   Sparkles,
-  Share2,
-  Bookmark,
   MoreHorizontal,
   Zap,
 } from "lucide-react";
 import { formatBookName } from "@/utils/formatBookName";
 import { BIBLE_BOOKS_ORDER, BIBLE_MAPPING } from "@/utils/bible";
 import confetti from "canvas-confetti";
+import { BookCompleteModal } from "../../_components/bookCompleteModal";
 
 // Tipos
 type Verse = { verse: number; text: string };
@@ -27,7 +26,7 @@ export default function LeituraPage() {
   const router = useRouter();
   const book = params.book as string;
   const chapter = params.chapter as string;
-
+  const [showBookModal, setShowBookModal] = useState(false);
   const [verses, setVerses] = useState<Verse[]>([]);
   const [insights, setInsights] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +53,7 @@ export default function LeituraPage() {
     try {
       // Fetch Bíblia
       const resBible = await fetch(`/api/bible/${book}/${chapter}`);
-      if (!resBible.ok) throw new Error("Erro API");
+      if (!resBible.ok) throw new Error("Falha ao carregar bíblia");
       const bibleData = await resBible.json();
       setVerses(bibleData.verses);
 
@@ -67,10 +66,21 @@ export default function LeituraPage() {
         body: JSON.stringify({ reference: `${book} ${chapter}`, versesText }),
       });
       const gen = await resInsights.json();
-      const raw = gen.raw || gen.insight;
-      const jsonMatch = raw.match(/\{[\s\S]*\}/);
-      if (jsonMatch)
-        setInsights(JSON.parse(jsonMatch[0].replace(/[\u0000-\u001F]+/g, "")));
+      const raw = gen.raw || gen.insight || "";
+      if (raw.length > 0) {
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          try {
+            // Limpeza e parse do JSON
+            const cleanJson = jsonMatch[0].replace(/[\u0000-\u001F]+/g, "");
+            setInsights(JSON.parse(cleanJson));
+          } catch (parseErr) {
+            console.error("Erro no formato do JSON da IA:", parseErr);
+          }
+        }
+      } else {
+        console.warn("A IA não retornou nenhum insight para este capítulo.");
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -78,9 +88,48 @@ export default function LeituraPage() {
     }
   }
 
+  const handlePrevChapter = async () => {
+    const chapterNum = parseInt(String(chapter));
+    const currentBook = String(book).toLowerCase();
+
+    if (chapterNum > 1) {
+      const prevChapter = chapterNum - 1;
+      await fetch("/api/progress/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ book: currentBook, chapter: prevChapter }),
+      });
+      router.push(`/leitura/${currentBook}/${prevChapter}`);
+    } else {
+      const currentIndex = BIBLE_BOOKS_ORDER.indexOf(currentBook);
+      const prevBook = BIBLE_BOOKS_ORDER[currentIndex - 1];
+
+      if (prevBook) {
+        const prevBookTotalChapters = BIBLE_MAPPING[prevBook];
+
+        // CORREÇÃO AQUI: Estava salvando 'currentBook', mude para 'prevBook'
+        await fetch("/api/progress/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            book: prevBook, // Antes estava currentBook
+            chapter: prevBookTotalChapters,
+          }),
+        });
+
+        router.push(`/leitura/${prevBook}/${prevBookTotalChapters}`);
+      }
+    }
+  };
   const handleNextChapter = async () => {
     const chapterNum = parseInt(String(chapter));
     const currentBook = String(book).toLowerCase();
+    // Salvar Progresso
+    await fetch("/api/progress/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ book: currentBook, chapter: chapterNum }),
+    });
 
     // Confete Sutil
     confetti({
@@ -91,25 +140,43 @@ export default function LeituraPage() {
       disableForReducedMotion: true,
     });
 
-    // Salvar Progresso
-    await fetch("/api/progress/update", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ book: currentBook, chapter: chapterNum }),
-    });
-
     const totalChapters = BIBLE_MAPPING[currentBook];
 
-    setTimeout(() => {
-      if (chapterNum < totalChapters) {
-        router.push(`/leitura/${currentBook}/${chapterNum + 1}`);
-      } else {
-        const nextBook =
-          BIBLE_BOOKS_ORDER[BIBLE_BOOKS_ORDER.indexOf(currentBook) + 1];
-        if (nextBook) router.push(`/leitura/${nextBook}/1`);
-        else router.push("/bible-celebration");
-      }
-    }, 600);
+    // setTimeout(() => {
+    if (chapterNum < totalChapters) {
+      const nextChapter = chapterNum + 1;
+      await fetch("/api/progress/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ book: currentBook, chapter: nextChapter }),
+      });
+      router.push(`/leitura/${currentBook}/${chapterNum + 1}`);
+    } else {
+      const nextBook =
+        BIBLE_BOOKS_ORDER[BIBLE_BOOKS_ORDER.indexOf(currentBook) + 1];
+      // if (nextBook) router.push(`/leitura/${nextBook}/1`);
+      if (nextBook) {
+        await fetch("/api/progress/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ book: nextBook, chapter: 1 }),
+        });
+        // 1. Mostra o Modal
+
+        setShowBookModal(true);
+
+        // 2. Confete de celebração
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+        // 3. Aguarda 3 segundos e vai para o próximo livro
+        setTimeout(() => {
+          setShowBookModal(false);
+
+          router.push(`/leitura/${nextBook}/1`);
+        }, 5000);
+      } else router.push("/bible-celebration");
+    }
+    // }, 600);
   };
 
   if (loading)
@@ -130,6 +197,9 @@ export default function LeituraPage() {
 
   return (
     <div className="min-h-screen bg-[#FDFCF8] text-[#1a1a1a]">
+      <AnimatePresence>
+        {showBookModal && <BookCompleteModal bookName={book} />}
+      </AnimatePresence>
       {/* BARRA DE PROGRESSO */}
       <div className="fixed top-0 left-0 right-0 h-1.5 z-[60] bg-slate-100">
         <motion.div
@@ -218,7 +288,7 @@ export default function LeituraPage() {
                 Introdução
               </span>
             </div>
-            <p className="font-serif text-stone-700 italic leading-relaxed text-sm md:text-base">
+            <p className="font-serif text-stone-700 italic leading-relaxed text-md md:text-base">
               {insights.introduction}
             </p>
           </motion.div>
@@ -265,7 +335,7 @@ export default function LeituraPage() {
                           <h4 className="text-[10px] font-black uppercase text-blue-900/40 mb-1">
                             Entendimento
                           </h4>
-                          <p className="text-sm text-stone-600 font-medium leading-relaxed">
+                          <p className="text-md text-stone-600 font-medium leading-relaxed">
                             {pv.insight}
                           </p>
                         </div>
@@ -281,7 +351,7 @@ export default function LeituraPage() {
                           <h4 className="text-[10px] font-black uppercase text-emerald-900/40 mb-1">
                             Prática
                           </h4>
-                          <p className="text-sm text-stone-600 font-medium leading-relaxed">
+                          <p className="text-md text-stone-600 font-medium leading-relaxed">
                             {pv.application}
                           </p>
                         </div>
@@ -289,14 +359,14 @@ export default function LeituraPage() {
                     )}
 
                     {/* Ações Rápidas */}
-                    <div className="flex justify-end gap-2 pt-2 border-t border-stone-200/50">
+                    {/* <div className="flex justify-end gap-2 pt-2 border-t border-stone-200/50">
                       <button className="p-2 text-stone-400 hover:text-orange-500 hover:bg-white rounded-lg transition-all">
                         <Share2 size={16} />
                       </button>
                       <button className="p-2 text-stone-400 hover:text-orange-500 hover:bg-white rounded-lg transition-all">
                         <Bookmark size={16} />
                       </button>
-                    </div>
+                    </div> */}
                   </div>
                 )}
               </motion.div>
@@ -309,7 +379,7 @@ export default function LeituraPage() {
       <div className="fixed bottom-0 inset-x-0 p-6 z-50 pointer-events-none flex justify-center">
         <div className="pointer-events-auto shadow-2xl bg-white/95 backdrop-blur-xl border border-stone-100 rounded-[2.5rem] p-2 pr-3 flex items-center gap-4 transition-transform hover:scale-[1.01]">
           <button
-            onClick={() => router.back()}
+            onClick={handlePrevChapter}
             className="w-12 h-12 rounded-full flex items-center justify-center text-stone-400 hover:bg-stone-50 hover:text-stone-600 transition-all"
           >
             <ChevronLeft size={24} />

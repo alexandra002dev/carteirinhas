@@ -50,7 +50,7 @@ export const BIBLE_MAPPING: Record<string, number> = {
   miqueias: 7,
   naum: 3,
   habacuque: 3,
-  sofonia: 3,
+  sofonias: 3,
   ageu: 2,
   zacarias: 14,
   malaquias: 4,

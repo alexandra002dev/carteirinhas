@@ -5,6 +5,7 @@ import { formatBookName } from "@/utils/formatBookName";
 import Link from "next/link";
 import { CheckCircle2, Lock, Star } from "lucide-react";
 import { BIBLE_BOOKS_ORDER } from "@/utils/bible"; // Importe a ordem oficial
+import { useEffect, useRef } from "react";
 
 interface LessonButtonProps {
   title: string;
@@ -43,14 +44,25 @@ export const LessonButton = ({
     : isNewTestament
     ? colorNT
     : colorAT;
-
+  // 1. Cria a referência para o elemento
+  const buttonRef = useRef<HTMLDivElement>(null);
   // Link dinâmico: Concluídos levam ao Cap 1, Ativo ao atual
   const href = isLocked
     ? "#"
     : `/leitura/${title}/${isActive ? currentChapter : 1}`;
+  // 3. Efeito para rolar até o botão ativo
+  useEffect(() => {
+    if (isActive && buttonRef.current) {
+      buttonRef.current.scrollIntoView({
+        behavior: "smooth", // Rola de forma suave
+        block: "center", // Centraliza o livro na tela
+      });
+    }
+  }, [isActive]);
 
   return (
     <motion.div
+      ref={buttonRef}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -77,7 +89,7 @@ export const LessonButton = ({
 
           <button
             disabled={isLocked}
-            className="group relative px-8 py-6 rounded-[2.5rem] font-black text-white text-xl uppercase tracking-tighter transition-all active:scale-95 disabled:opacity-50 shadow-md"
+            className="group relative px-8 py-6 rounded-[2.5rem] font-black text-white text-xl uppercase tracking-tighter transition-all active:scale-95 disabled:opacity-90 shadow-md"
             style={{
               backgroundColor: isLocked ? "#E5E7EB" : theme.main,
               borderBottom: `8px solid ${isLocked ? "#D1D5DB" : theme.dark}`,
@@ -87,7 +99,7 @@ export const LessonButton = ({
             <div className="flex flex-col items-center gap-1">
               {isCompleted && <Star className="w-5 h-5 mb-1 fill-white" />}
               {isActive && <CheckCircle2 className="w-5 h-5 mb-1" />}
-              {isLocked && <Lock className="w-5 h-5 mb-1 opacity-40" />}
+              {isLocked && <Lock className="w-5 h-5 mb-1 text-white" />}
 
               <span className={isCompleted ? "opacity-90" : ""}>
                 {formatBookName(title)}
@@ -99,8 +111,8 @@ export const LessonButton = ({
 
       {/* Linha de conexão dinâmica */}
       <div
-        className="absolute -bottom-12 left-1/2 -translate-x-1/2 w-3 h-12 -z-10 opacity-30 rounded-full"
-        style={{ backgroundColor: !isLocked ? theme.main : "#D1D5DB" }}
+        className="absolute -bottom-12 left-1/2 -translate-x-1/2 w-3 h-12 -z-10 opacity-80 rounded-full"
+        style={{ backgroundColor: !isLocked ? theme.main : "#3b3631" }}
       />
     </motion.div>
   );

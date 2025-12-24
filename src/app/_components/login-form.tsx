@@ -17,7 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { TwitchLogo } from "@phosphor-icons/react";
+
 import { authClient } from "@/lib/auth-client";
 
 const loginSchema = z.object({
@@ -57,7 +57,9 @@ export function LoginForm() {
         },
 
         onError: (ctx) => {
+          alert("Email ou senha inválidos");
           console.log("Erro ao entrar");
+          setIsLoading(false);
           if (ctx.error.code === "INVALID_PASSWORD_OR_EMAIL") {
             alert("Email ou senha inválidos");
           }
@@ -131,6 +133,7 @@ export function LoginForm() {
           type="submit"
           className="w-full"
           disabled={form.formState.isSubmitting}
+          variant={"primary"}
         >
           {form.formState.isSubmitting ? (
             <>
