@@ -32,7 +32,7 @@ export const Header = ({ name, displayPercentage }: Props) => {
         </div>
 
         {/* LADO DIREITO: Progresso e Sair */}
-        <div className="flex items-center gap-x-2 flex-shrink-0">
+        <div className="flex items-center gap-x-4 flex-shrink-0">
           {/* Container para o UserProgress com largura controlada se necessário */}
           <div className="scale-90 sm:scale-100 origin-right">
             <UserProgress points={displayPercentage} />
