@@ -24,7 +24,45 @@ export async function POST(request: Request) {
     if (!book || chapter === undefined) {
       return NextResponse.json({ error: "Dados inválidos" }, { status: 400 });
     }
+    // --- LÓGICA DA OFENSIVA (STREAK) ---
 
+    // 1. Buscar o progresso mais recente do usuário (de qualquer livro)
+    const lastProgress = await prisma.userProgress.findFirst({
+      where: { userId: session?.user?.id },
+      orderBy: { lastReadAt: "desc" },
+    });
+
+    const agora = new Date();
+    // Zeramos as horas para comparar apenas os dias
+    const hoje = new Date(
+      agora.getFullYear(),
+      agora.getMonth(),
+      agora.getDate()
+    ).getTime();
+
+    let novaOfensiva = 1;
+
+    if (lastProgress && lastProgress.lastReadAt) {
+      const dataUltima = new Date(lastProgress.lastReadAt);
+      const ultimoDia = new Date(
+        dataUltima.getFullYear(),
+        dataUltima.getMonth(),
+        dataUltima.getDate()
+      ).getTime();
+
+      const diferencaDias = (hoje - ultimoDia) / (1000 * 60 * 60 * 24);
+
+      if (diferencaDias === 0) {
+        // Já leu algo hoje: mantém a ofensiva que já tinha
+        novaOfensiva = lastProgress.currentStreak || 1;
+      } else if (diferencaDias === 1) {
+        // Leu ontem e está lendo hoje: soma +1 🔥
+        novaOfensiva = (lastProgress.currentStreak || 0) + 1;
+      } else {
+        // Passou mais de um dia: reseta para 1
+        novaOfensiva = 1;
+      }
+    }
     // 2. Salvar ou Atualizar o progresso no banco
     // Usamos o identificador único composto que você definiu no schema
     // app/api/progress/update/route.ts
@@ -39,12 +77,17 @@ export async function POST(request: Request) {
       update: {
         chapter: Number(chapter), // Atualiza para o novo capítulo
         completedAt: new Date(),
+        lastReadAt: agora,
+        currentStreak: novaOfensiva,
         isCompleted: true,
       },
       create: {
         userId: session.user.id,
         bookId: String(book).toLowerCase().trim(),
         chapter: Number(chapter),
+        completedAt: agora,
+        lastReadAt: agora,
+        currentStreak: novaOfensiva,
         isCompleted: true,
       },
     });

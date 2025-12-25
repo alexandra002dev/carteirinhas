@@ -11,6 +11,7 @@ import {
   TOTAL_CHAPTERS,
 } from "@/utils/bible";
 import { prisma } from "@/lib/prisma";
+
 const font = Nunito({
   subsets: ["latin"],
 });
@@ -29,20 +30,25 @@ export default async function DashboardLayout({
       userId: session?.user?.id,
     },
     orderBy: {
-      completedAt: "desc", // Pega o último modificado primeiro
+      lastReadAt: "desc",
     },
   });
-  const currentProgress = progress[0] || null;
-  const currentBook = currentProgress?.bookId ?? "genesis";
-  const currentChapter = currentProgress?.chapter ?? 1;
+
+  const latestEntry = progress[0] || null;
+
+  // Pegamos o valor da ofensiva diretamente do banco de dados
+  // Se o campo ainda não existir no seu Prisma, ele virá como undefined
+  const streak = latestEntry?.currentStreak ?? 0;
+
+  const currentBook = latestEntry?.bookId ?? "genesis";
+  const currentChapter = latestEntry?.chapter ?? 1;
+
   const calculateProgressPercentage = (
     currentBook: string,
     currentChapter: number
   ) => {
     if (!currentBook) return 0;
-
     let chapterCount = 0;
-
     for (const book of BIBLE_BOOKS_ORDER) {
       if (book === currentBook) {
         chapterCount += currentChapter;
@@ -50,21 +56,21 @@ export default async function DashboardLayout({
       }
       chapterCount += BIBLE_MAPPING[book];
     }
-
     const percentage = (chapterCount / TOTAL_CHAPTERS) * 100;
     return Math.min(100, percentage);
   };
 
   const percentage = calculateProgressPercentage(currentBook, currentChapter);
   const displayPercentage = Math.floor(percentage);
+
   return (
-    <>
+    <div className={font.className}>
       <Header
         name={session?.user?.name?.split(" ")[0]}
         displayPercentage={displayPercentage}
+        streak={streak} // Nova prop enviada para o Header
       />
-
-      {children}
-    </>
+      <main>{children}</main>
+    </div>
   );
 }

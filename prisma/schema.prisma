@@ -82,6 +82,8 @@ model UserProgress {
   bookId      String
   chapter     Int
   isCompleted Boolean  @default(false)
+  currentStreak   Int      @default(0)
+  lastReadAt    DateTime @default(now())
   completedAt DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
