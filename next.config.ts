@@ -1,7 +1,17 @@
-import type { NextConfig } from "next";
+// @ts-ignore
+import withPWAInit from "@ducanh2912/next-pwa";
 
-const nextConfig: NextConfig = {
-  /* config options here */
+const withPWA = withPWAInit({
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
+});
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Remova a chave 'experimental' se ela estiver dando erro de tipo
+  // e use apenas as configurações padrão.
+  reactStrictMode: true,
 };
 
-export default nextConfig;
+// @ts-ignore
+export default withPWA(nextConfig);

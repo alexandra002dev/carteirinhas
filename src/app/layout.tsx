@@ -9,8 +9,12 @@ const font = Nunito({
 export const metadata: Metadata = {
   title: "Bible Way",
   description: "Leia a Bíblia inteira, do Gênesis ao Apocalipse.",
-  icons: {
-    icon: "/icon.png",
+  manifest: "/manifest.json",
+  themeColor: "#ffffff",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Jornada Bíblica",
   },
 };
 
