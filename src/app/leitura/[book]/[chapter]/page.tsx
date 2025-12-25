@@ -335,7 +335,7 @@ export default function LeituraPage() {
                           <h4 className="text-[10px] font-black uppercase text-blue-900/40 mb-1">
                             Entendimento
                           </h4>
-                          <p className="text-md text-stone-600 font-medium leading-relaxed">
+                          <p className="text-lg text-stone-600 font-medium leading-relaxed">
                             {pv.insight}
                           </p>
                         </div>
@@ -351,7 +351,7 @@ export default function LeituraPage() {
                           <h4 className="text-[10px] font-black uppercase text-emerald-900/40 mb-1">
                             Prática
                           </h4>
-                          <p className="text-md text-stone-600 font-medium leading-relaxed">
+                          <p className="text-lg text-stone-600 font-medium leading-relaxed">
                             {pv.application}
                           </p>
                         </div>
