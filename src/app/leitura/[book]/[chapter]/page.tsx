@@ -288,7 +288,7 @@ export default function LeituraPage() {
                 Introdução
               </span>
             </div>
-            <p className="font-serif text-stone-700 italic leading-relaxed text-md md:text-base">
+            <p className="font-serif text-stone-700 italic leading-relaxed text-lg md:text-base">
               {insights.introduction}
             </p>
           </motion.div>
