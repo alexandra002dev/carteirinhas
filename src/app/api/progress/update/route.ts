@@ -52,15 +52,23 @@ export async function POST(request: Request) {
 
       const diferencaDias = (hoje - ultimoDia) / (1000 * 60 * 60 * 24);
 
-      if (diferencaDias === 0) {
-        // Já leu algo hoje: mantém a ofensiva que já tinha
-        novaOfensiva = lastProgress.currentStreak || 1;
-      } else if (diferencaDias === 1) {
-        // Leu ontem e está lendo hoje: soma +1 🔥
-        novaOfensiva = (lastProgress.currentStreak || 0) + 1;
-      } else {
-        // Passou mais de um dia: reseta para 1
-        novaOfensiva = 1;
+      if (lastProgress) {
+        const dataUltima = new Date(lastProgress.lastReadAt);
+        const ultimoDia = new Date(
+          dataUltima.getFullYear(),
+          dataUltima.getMonth(),
+          dataUltima.getDate()
+        ).getTime();
+
+        if (hoje > ultimoDia) {
+          // É UM NOVO DIA! (Não importa se é amanhã ou daqui a um mês)
+          // Soma +1 ao que ele já tinha guardado
+          novaOfensiva = (lastProgress.currentStreak || 0) + 1;
+        } else {
+          // AINDA É O MESMO DIA!
+          // Mantém o valor atual para não somar 20 vezes no mesmo dia
+          novaOfensiva = lastProgress.currentStreak || 1;
+        }
       }
     }
     // 2. Salvar ou Atualizar o progresso no banco
