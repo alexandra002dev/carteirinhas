@@ -74,7 +74,7 @@ export function SignupForm() {
           console.log("Erro ao criar conta");
           console.log(ctx);
         },
-      }
+      },
     );
   }
 
@@ -199,12 +199,7 @@ export function SignupForm() {
             )}
           />
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isLoading}
-            variant={"primary"}
-          >
+          <Button type="submit" className="w-full" disabled={isLoading}>
             {form.formState.isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
