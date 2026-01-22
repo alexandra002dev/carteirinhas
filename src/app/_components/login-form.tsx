@@ -66,7 +66,7 @@ export function LoginForm() {
           }
           console.log(ctx);
         },
-      }
+      },
     );
   }
 
@@ -135,7 +135,6 @@ export function LoginForm() {
             type="submit"
             className="w-full"
             disabled={form.formState.isSubmitting}
-            variant={"primary"}
           >
             {form.formState.isSubmitting ? (
               <>
