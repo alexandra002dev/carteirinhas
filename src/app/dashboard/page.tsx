@@ -1,12 +1,12 @@
-import { headers } from "next/headers";
 import { auth } from "../../lib/auth";
 import { redirect } from "next/navigation";
 import { TabelaStudents } from "./_components/tabela";
 import { prisma } from "@/lib/prisma";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
-
+export const dynamic = "force-dynamic";
 export default async function Dashboard() {
+  const { headers } = await import("next/headers");
   const session = await auth.api.getSession({
     headers: await headers(),
   });

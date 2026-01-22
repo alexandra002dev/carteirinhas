@@ -22,9 +22,9 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    // const session = await auth.api.getSession({
+    //   headers: await headers(),
+    // });
     e.preventDefault();
     setLoading(true);
 

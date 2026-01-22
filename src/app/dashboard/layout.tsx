@@ -5,9 +5,9 @@ import { headers } from "next/headers";
 export const metadata = {
   title: "Dashboard",
 };
-const session = await auth.api.getSession({
-  headers: await headers(),
-});
+// const session = await auth.api.getSession({
+//   headers: await headers(),
+// });
 
 export default function DashboardLayout({
   children,
