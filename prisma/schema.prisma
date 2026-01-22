@@ -24,7 +24,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  completedChapters UserProgress[]
+   role      String   @default("USER")
+ 
   @@unique([email])
   @@map("user")
 }
@@ -76,23 +77,31 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
-model UserProgress {
-  id          String   @id @default(cuid())
-  userId    String 
-  bookId      String
-  chapter     Int
-  isCompleted Boolean  @default(false)
-  currentStreak   Int      @default(0)
-  lastReadAt    DateTime @default(now())
-  completedAt DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, bookId])
+model Students {
+  id              String   @id @default(cuid())
+  name            String
+  cpf             String   @unique
+  birthDate       DateTime
+  classRoom       String   // Turma (ex: 1º Ano A)
+  mother          String
+  father          String?
+  responsável     String?
+  parentPhone     String
+  secondaryPhone  String?
+  isPCD           Boolean  @default(false)
+  pcdType         String?  // Ex: TEA, TDAH, Cadeirante
+  pcdNotes        String?  // Observações importantes para a secretaria
+  isActive        Boolean  @default(true)
+  turmaId   String
+  turma     Turma   @relation(fields: [turmaId], references: [id])
+  createdAt       DateTime @default(now())
 }
+model Turma{
+  id              String   @id @default(cuid())
+  name            String
+  turno           String
+  students        Students []
+  createdAt       DateTime @default(now())
 
-model Insight {
-  id        String   @id @default(cuid())
-reference String   @unique
-  insight   String
-  createdAt DateTime @default(now())
 }

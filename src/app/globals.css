@@ -120,3 +120,42 @@
     @apply bg-background text-foreground;
   }
 }
+/* No final do seu arquivo globals.css */
+
+@media print {
+  * {
+    /* Força o navegador a imprimir cores e imagens de fundo */
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  @page {
+    size: A4;
+    margin: 3mm;
+  }
+
+  body {
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  /* Esconde o cabeçalho e filtros na hora de imprimir */
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Força a grade de 2 colunas no papel A4 */
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(4, auto) !important; /* 3 Linhas */
+    gap: 10px !important; /* Espaço para o corte */
+    width: 100% !important;
+  }
+
+  /* Evita que a carteirinha corte entre folhas */
+  .card-print {
+    break-inside: avoid;
+    margin-bottom: 2px;
+    display: block;
+  }
+}

@@ -7,14 +7,14 @@ const font = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Bible Way",
-  description: "Leia a Bíblia inteira, do Gênesis ao Apocalipse.",
+  title: "Secretaria Escolar",
+  description: "Organizador de escola",
   manifest: "/manifest.json",
   themeColor: "#ffffff",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Jornada Bíblica",
+    title: "Secretaria Escolar",
   },
 };
 

@@ -7,23 +7,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        after: async (user) => {
-          // Cria o progresso inicial automaticamente
-          await prisma.userProgress.create({
-            data: {
-              userId: user.id,
-              bookId: "genesis", // ID do livro
-              chapter: 1, // Capítulo inicial
-              isCompleted: false,
-            },
-          });
-        },
-      },
-    },
+
+    autoSignIn: false,
   },
 });
