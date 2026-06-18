@@ -94,14 +94,15 @@ const [anoGlobal, setAnoGlobal] = useState("2026");
             key={extra.id}
             className="card-print relative flex justify-center group"
           >
-            <CarteirinhaEditable
-              initialData={extra}
-              onUpdate={(updatedData) => {
-                const newCards = [...extraCards];
-                newCards[index] = updatedData;
-                setExtraCards(newCards);
-              }}
-            />
+         <CarteirinhaEditable
+  initialData={extra}
+  anoGlobal={anoGlobal}
+  onUpdate={(updatedData) => {
+    const newCards = [...extraCards];
+    newCards[index] = updatedData;
+    setExtraCards(newCards);
+  }}
+/>
             <button
               onClick={() =>
                 setExtraCards(extraCards.filter((_, i) => i !== index))
@@ -132,9 +133,11 @@ const [anoGlobal, setAnoGlobal] = useState("2026");
 function CarteirinhaEditable({
   initialData,
   onUpdate,
+  anoGlobal,
 }: {
   initialData: StudentManual;
   onUpdate: (data: StudentManual) => void;
+  anoGlobal: string;
 }) {
   // Sincroniza o estado interno com o dado inicial
   const data = initialData;
