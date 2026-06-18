@@ -23,7 +23,7 @@ interface StudentManual {
 export default function Carteirinhas() {
   const router = useRouter();
   const [extraCards, setExtraCards] = useState<StudentManual[]>([]);
-
+const [anoGlobal, setAnoGlobal] = useState("2026");
   const adicionarNovaMatricula = () => {
     const nova: StudentManual = {
       id: `new-${Date.now()}`,
@@ -67,6 +67,12 @@ export default function Carteirinhas() {
                 <Printer className="h-4 w-4" /> Imprimir ({extraCards.length})
               </Button>
             </div>
+              <input
+    value={anoGlobal}
+    onChange={(e) => setAnoGlobal(e.target.value)}
+    placeholder="Ano Letivo"
+    className="border rounded-md px-3 py-2 w-[150px]"
+  />
           </div>
 
           {extraCards.length > 0 && (
@@ -151,7 +157,7 @@ function CarteirinhaEditable({
 
       <div className="bg-sky-400 w-6 flex items-center justify-center shrink-0">
         <h1 className="text-white text-[14px] font-black rotate-180 [writing-mode:vertical-lr] tracking-[0.2em] text-center">
-          2026
+           {anoGlobal}
         </h1>
       </div>
 
