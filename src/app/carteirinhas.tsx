@@ -67,12 +67,19 @@ const [anoGlobal, setAnoGlobal] = useState("2026");
                 <Printer className="h-4 w-4" /> Imprimir ({extraCards.length})
               </Button>
             </div>
-              <input
+              <div className="flex flex-col gap-1">
+  <label className="text-xs font-semibold text-slate-600">
+    Ano Letivo
+  </label>
+
+  <input
+    type="text"
     value={anoGlobal}
     onChange={(e) => setAnoGlobal(e.target.value)}
-    placeholder="Ano Letivo"
-    className="border rounded-md px-3 py-2 w-[150px]"
+    placeholder="Digite o ano letivo"
+    className="border rounded-md px-3 py-2 w-[180px]"
   />
+</div>
           </div>
 
           {extraCards.length > 0 && (
